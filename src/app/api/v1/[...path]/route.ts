@@ -1,17 +1,10 @@
 /**
- * MicroRT-Lab — Next.js API gateway fallback for the Python analysis layer.
+ * MicroRT-Lab — Next.js API proxy for the Python analysis layer.
  *
- * The browser always calls relative URLs under /api/v1/… carrying the
- * sandbox-gateway marker `?XTransformPort=3031`. Two transport paths exist:
- *
- *   1. Gateway path — Caddy sees the marker and reverse-proxies straight to
- *      the FastAPI service on 127.0.0.1:3031 (this handler is never hit).
- *   2. Direct path — when the workstation is opened straight on the dev
- *      server (localhost:3000) the request lands here and is proxied
- *      server-side to the very same FastAPI service.
- *
- * Route handlers keep the browser contract unchanged (relative paths only),
- * so the workstation works regardless of how it is reached.
+ * The browser calls relative URLs under /api/v1/… only. This catch-all
+ * handler forwards each request server-side to the FastAPI service on
+ * 127.0.0.1:3031 and streams the response back, so the workstation works
+ * no matter which host it is opened on.
  */
 
 import { NextRequest } from "next/server";
@@ -41,11 +34,9 @@ async function proxy(req: NextRequest, segments: string[]): Promise<Response> {
   const path = segments.map((s) => encodeURIComponent(s)).join("/");
   const target = new URL(`${UPSTREAM}/api/v1/${path}`);
 
-  // Preserve the query string minus the gateway marker (upstream never sees it).
+  // Preserve the query string as-is.
   incoming.searchParams.forEach((value, key) => {
-    if (key.toLowerCase() !== "xtransformport") {
-      target.searchParams.set(key, value);
-    }
+    target.searchParams.set(key, value);
   });
 
   const headers = new Headers();
