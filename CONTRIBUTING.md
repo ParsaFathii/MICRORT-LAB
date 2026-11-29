@@ -4,13 +4,12 @@ Thank you for considering a contribution. This document describes the project la
 the conventions each layer follows, what is expected of tests, and how changes move
 from idea to merged commit.
 
-Copyright © 2026 Parsa Fathi — contributions are accepted under the repository's
-[Apache-2.0 license](LICENSE).
+Contributions are accepted under the repository's [Apache-2.0 license](LICENSE).
 
 ## Project map
 
 ```
-kernel/          C11 kernel-style primitives — the simulation's low-level model.
+kernel/          C11 kernel-style primitives, the simulation's low-level model.
                  include/micrort/*.h is the frozen C API contract the engine consumes.
 engine/          C++20 discrete-event simulation engine + CLI (micrort-engine).
                  Vendored nlohmann/json (MIT) under engine/third_party/.
@@ -19,35 +18,34 @@ services/api/    Python 3.12 FastAPI layer: experiments, runs, analysis, compari
 src/             Next.js 16 workstation UI (single / route, 11 views, no routing).
 experiments/     9 canonical experiment configs (micrort-config/1) + README.
 scripts/         build-native.sh (cmake build of kernel + engine).
-docs/spec/       Frozen contracts — read before touching any layer:
+docs/spec/       Frozen contracts, read before touching any layer:
                    SIMULATION_SCHEMA.md   data contract (config/result/trace/rules)
                    FRONTEND_ARCHITECTURE.md view layout, store, design tokens
 docs/fa/         Persian documentation set.
-docs/dev/        Sandbox/dev environment notes (SETUP.md).
+docs/dev/        Local development setup (SETUP.md).
 ```
 
 Also relevant: the root `CMakeLists.txt` calls `enable_testing()` **before**
-`add_subdirectory(...)` — keep that order if you touch the build.
+`add_subdirectory(...)`. Keep that order if you touch the build.
 
 ## Development setup
 
 ```bash
 git clone https://github.com/ParsaFathii/MICRORT-LAB.git && cd MICRORT-LAB
 
-# native (kernel + engine) — gcc 14+/clang, CMake >= 3.16
-bash scripts/build-native.sh           # → engine/build/engine/micrort-engine
+# native (kernel + engine), gcc 14+/clang, CMake >= 3.16
+bash scripts/build-native.sh           # -> engine/build/engine/micrort-engine
 
-# analysis API — Python 3.12+
+# analysis API, Python 3.12+
 cd services/api
 python3 -m uvicorn app.main:app --host 127.0.0.1 --port 3031   # or: bash run-dev.sh
 
-# web workstation — bun 1.1+ (or Node 20+)
+# web workstation, bun 1.1+ (or Node 20+)
 cd ..
 bun install && bun run dev             # port 3000
 ```
 
-Environment specifics (sandbox gateway, port conventions, dev.log, the worklog
-protocol) are documented in [docs/dev/SETUP.md](docs/dev/SETUP.md).
+Ports, dev commands and repo hygiene are documented in [docs/dev/SETUP.md](docs/dev/SETUP.md).
 
 ## Documentation-first rule
 
@@ -65,7 +63,7 @@ A PR that changes output shapes without updating the spec will be asked to do so
 
 ## Coding conventions
 
-### C — kernel/
+### C (kernel/)
 
 - Pure C11, fixed-capacity arrays, **no dynamic allocation**, no engine/UI coupling.
 - Zero warnings under `-Wall -Wextra -Wpedantic`.
@@ -75,15 +73,15 @@ A PR that changes output shapes without updating the spec will be asked to do so
 - Tests: `kernel/tests/*.c` with the in-repo test harness (`CHECK`-style counters);
   each suite prints its check count and exits non-zero on failure.
 - Kernel API subtleties the engine must respect (documented in the headers): woken
-  tasks are set READY by sync calls but are **not** pushed into the ready queue — the
-  engine pushes on wake and pops on dispatch; timer handles are invalidated by list
-  mutation (rescan, don't cache); evflags wait parameters are packed in
+  tasks are set READY by sync calls but are **not** pushed into the ready queue. The
+  engine pushes on wake and pops on dispatch. Timer handles are invalidated by list
+  mutation (rescan, don't cache). Evflags wait parameters are packed in
   `task->engine_ctx` while blocked.
 
-### C++ — engine/
+### C++ (engine/)
 
-- C++20, RAII, **no globals**, and **no unordered containers** on output paths —
-  everything that reaches the result document iterates declaration order or ordered
+- C++20, RAII, **no globals**, and **no unordered containers** on output paths.
+  Everything that reaches the result document iterates declaration order or ordered
   maps, because the result must be byte-identical for identical (config, seed).
 - Headers state class/function contracts (`engine/include/micrort/simulation.hpp`
   documents the event-loop phase order, `scheduler.hpp` the RM priority mapping).
@@ -92,36 +90,36 @@ A PR that changes output shapes without updating the spec will be asked to do so
 - Tests: `engine/tests/*` cover config validation, scheduler selection, CLI, the
   simulation core, trace/gantt invariants and metrics formulas.
 
-### Python — services/api/
+### Python (services/api/)
 
 - Fully type-annotated; `ruff` (line-length 100, rules E/W/F/I/UP/B) must be clean.
 - Handlers are sync `def` (threadpool); no global mutable state beyond the store's
   lock and the EngineRunner's active-process registry.
 - Pydantic models must mirror the schema exactly, including cross-field rules
   (`jitter`/`period` only on periodic, `releases` only on sporadic, `quantum` only
-  for `rr`, op↔resource kind matching, `alloc`/`free` require a `memory` block).
-- Tests: pytest against the **real engine binary** (missing binary should fail your
-  test run — build it first).
+  for `rr`, op/resource kind matching, `alloc`/`free` require a `memory` block).
+- Tests: pytest against the **real engine binary** (a missing binary should fail
+  your test run, so build it first).
 
-### TypeScript — src/
+### TypeScript (src/)
 
-- Strict mode, **no `any`** — use `unknown` with type guards.
+- Strict mode, **no `any`**; use `unknown` with type guards.
 - All fetches go through `src/lib/api.ts` (timeouts, typed `ApiError`); no raw fetch
   in components.
 - New views: create `src/components/views/<Name>View.tsx`, register it in
   `src/components/views/registry.tsx` (and add the id to `VIEW_IDS` in the store if
-  new). The shell derives the rail/tooltips/keyboard map from the registry — no shell
-  edits needed.
-- Colors come from the workstation design tokens in `globals.css`; no blue/indigo,
+  new). The shell derives the rail/tooltips/keyboard map from the registry, so no
+  shell edits are needed.
+- Colors come from the workstation design tokens in `globals.css`: no blue/indigo,
   amber = running/primary, red = blocked/danger.
 - Query keys: `['health']`, `['experiments']`, `['simulations']`, `['sim',id]`,
   `['comparison',id]`, `['reports',...]`.
-- The UI never computes scheduler results; derived client-side series (e.g. the
-  ready-queue length chart) must be labeled as derived.
+- The UI never computes scheduler results. Derived client-side series (for example
+  the ready-queue length chart) must be labelled as derived.
 
 ## Testing expectations
 
-Every subsystem is developed implement → test → fix → retest; keep that loop honest:
+Every subsystem is developed implement, test, fix, retest. Keep that loop honest:
 
 | Layer | Command (repo root) | Must pass |
 |---|---|---|
@@ -137,8 +135,8 @@ field extends `test_trace_gantt`/`test_metrics` plus the pydantic mirror tests, 
 endpoint change extends the `test_api_*` suites. Bug fixes come with a regression
 test that fails without the fix.
 
-Determinism is a feature — if your change makes two identical runs differ by anything
-other than `wallMicros`, it is a bug, not an optimization.
+Determinism is a feature. If your change makes two identical runs differ by
+anything other than `wallMicros`, it is a bug, not an optimization.
 
 ## Commit and PR workflow
 
@@ -149,12 +147,12 @@ other than `wallMicros`, it is a bug, not an optimization.
 - PRs must keep **ctest + pytest + ruff + web lint** green (CI runs the same set).
 - Update the affected experiments/README tables and prose docs in the same PR when
   observable behavior changes.
-- After review squash-and-merge or rebase-merge as appropriate; the commit history
+- After review, squash-and-merge or rebase-merge as appropriate; the commit history
   should read like a changelog.
 
 ## Reporting issues
 
-Include: the layer involved (kernel / engine / api / web), the engine binary presence
+Include the layer involved (kernel / engine / api / web), the engine binary presence
 (`micrort-engine schema` output), a **minimal config JSON** that reproduces the
 problem, the exact command and exit code, and for the API the status code + response
 body. For determinism bugs, attach both result documents.
