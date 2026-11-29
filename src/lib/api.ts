@@ -1,13 +1,10 @@
 /**
  * MicroRT-Lab — typed API client for the Python analysis layer.
  *
- * The FastAPI service runs on port 3031 and is reached ONLY through relative
- * URLs. Two transports carry the same URL shape:
- *   /api/v1/health?XTransformPort=3031
- *   1. through the sandbox gateway (marker → Caddy → 127.0.0.1:3031)
- *   2. directly on the Next.js dev server, where the catch-all route handler
- *      at src/app/api/v1/[...path]/route.ts proxies server-side to 3031
- *      (it strips the marker before forwarding).
+ * The FastAPI service runs on port 3031 and is reached through relative
+ * URLs under /api/v1. The catch-all route handler at
+ * src/app/api/v1/[...path]/route.ts proxies those requests server-side to
+ * 127.0.0.1:3031, so the browser never talks to another origin or port.
  * Never absolute URLs, never other ports, never from server components.
  */
 
@@ -28,27 +25,18 @@ import {
   type TraceListResponse,
 } from "@/lib/types";
 
-const GATEWAY_MARKER = "XTransformPort";
-const GATEWAY_PORT = "3031";
 const BASE_PATH = "/api/v1";
 const TIMEOUT_MS = 15_000;
 
 /**
- * Build the gateway URL for an API path.
+ * Build the request URL for an API path.
  *
  * @param path API path starting with "/", may already carry a query string
- *             (e.g. "/simulations?limit=50") — the gateway marker is then
- *             appended to the existing parameters.
- * @returns relative URL like "/api/v1/simulations?limit=50&XTransformPort=3031"
+ *             (e.g. "/simulations?limit=50").
+ * @returns relative URL like "/api/v1/simulations?limit=50"
  */
 export function buildUrl(path: string): string {
-  const queryIndex = path.indexOf("?");
-  const pathname = queryIndex === -1 ? path : path.slice(0, queryIndex);
-  const existing =
-    queryIndex === -1 ? "" : path.slice(queryIndex + 1);
-  const params = new URLSearchParams(existing);
-  params.set(GATEWAY_MARKER, GATEWAY_PORT);
-  return `${BASE_PATH}${pathname}?${params.toString()}`;
+  return `${BASE_PATH}${path}`;
 }
 
 async function readErrorBody(res: Response): Promise<ApiError> {
