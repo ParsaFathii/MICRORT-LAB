@@ -48,7 +48,7 @@ typedef struct mrt_kernel {
     mrt_time_t ctx_overhead_time; /* ticks burned in context switches  */
     mrt_time_t idle_time;
 
-    /* [Task 2-a amendment — documented in worklog.md] Current simulation
+    /* Current simulation
      * instant. The ENGINE advances this field at every event before calling
      * into the kernel. Synchronization calls that block or wake tasks
      * (mrt_mutex_lock/unlock, sem, msgq, evflags) take no `now` parameter,

@@ -3,16 +3,13 @@
  *
  * Pool: O(1)-ish alloc/free via a 512-bit bitmap (8 limbs x 64 bits);
  * block_count is clamped to 512 at init. alloc always returns the LOWEST
- * free index (deterministic). used_bytes = used blocks * block_size (see
- * the header doc fix).
+ * free index (deterministic). used_bytes = used blocks * block_size.
  *
  * Region: a sorted-by-offset block table. Free coalesces with adjacent
  * free neighbours (offset+size adjacency, both sides). When a split would
  * be needed (remainder > 0) but the block table is exhausted, alloc fails
  * with MRT_ERR_NO_MEMORY per mrt_mem.h ("no fit (or block table
  * exhausted)"); exact fits still succeed because they need no new entry.
- * [2-a note: the instruction sketch suggested "take the whole block" when
- * the table is full; the frozen header doc is authoritative instead.]
  * fail_count++ exactly on every MRT_ERR_NO_MEMORY return.
  *
  * Copyright © 2026 Parsa Fathi. Apache-2.0.

@@ -1,4 +1,4 @@
-/* harness.h — tiny deterministic assert-based test harness (task 2-a).
+/* harness.h — tiny deterministic assert-based test harness.
  *
  * Design: failures are COUNTED, never abort — every check runs so one
  * report shows all failures. Output goes to stdout with a fixed format

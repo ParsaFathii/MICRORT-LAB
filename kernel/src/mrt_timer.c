@@ -4,7 +4,7 @@
  * stable (an existing timer with an equal fire_at stays before the newly
  * inserted one — ties fire in insertion order).
  *
- * HANDLE SEMANTICS (important, 2-a): a handle is (array index + 1) at the
+ * HANDLE SEMANTICS (important): a handle is (array index + 1) at the
  * time of the add. Every removal (cancel, pop_expired, cancel_all_for)
  * COMPACTS the array and therefore INVALIDATES every outstanding handle:
  * handles are only valid until the next mutation. The engine must not

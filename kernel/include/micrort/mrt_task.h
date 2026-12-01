@@ -93,7 +93,7 @@ mrt_task_id_t mrt_task_find(void *kernel, const char *name);
  * Any other edge returns MRT_ERR_BAD_STATE and changes nothing.
  * Accounting counters (ready_wait_total etc.) are updated here.
  *
- * Job recycling (2-a note): TERMINATED is terminal in this machine. For
+ * Job recycling: TERMINATED is terminal in this machine. For
  * the NEXT job release of a periodic/sporadic task the engine resets
  * t->state to MRT_TASK_UNUSED directly (safe: neither TERMINATED nor
  * UNUSED has exit accounting) and then calls mrt_task_set_state(
