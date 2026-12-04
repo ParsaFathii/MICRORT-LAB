@@ -117,4 +117,3 @@ bun run dev                            # dev server روی 3000
 - commitهای کوچک با پیشوند conventional: `feat:` · `fix:` · `docs:` · `ci:` · `test:`
 - پیش از PR: `ctest` + `pytest` + `ruff` + `bun run lint` همه سبز.
 - کد شخص ثالث فقط با ذکر منبع و مجوز در `THIRD_PARTY_NOTICES.md`.
-- `worklog.md` (در محیط sandbox) حافظه‌ی مشترک agentهاست — فقط append، بدون بازنویسی.

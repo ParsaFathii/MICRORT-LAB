@@ -50,9 +50,8 @@ you prefer otherwise.
 ## Secret handling
 
 - The repository contains **no secrets, tokens or credentials**, and it is scanned;
-  keep it that way. Tokens must never be committed (in the development sandbox any
-  git credential material lives outside the repository and the relevant files are
-  gitignored).
+  keep it that way. Tokens must never be committed; credential material belongs
+  outside the repository and the relevant files are gitignored.
 - No secrets are required to run any component: the engine, API and UI run without
   authentication or keys.
 

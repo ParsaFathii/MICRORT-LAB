@@ -28,10 +28,8 @@ If the binary is missing, the service still starts but `/api/v1/health`
 reports `engine.available=false` and every run endpoint answers **503** with
 `engine binary not built — run scripts/build-native.sh`.
 
-Sandbox note: the gateway launches this service from
-`mini-services/sim-api` (bun wrapper). Frontend calls go through the gateway
-as relative `/api/v1/...?XTransformPort=3031` paths; the direct base URL is
-`http://127.0.0.1:3031`.
+The frontend reaches this service through the Next.js dev server, which
+proxies the relative `/api/v1/...` paths to `http://127.0.0.1:3031`.
 
 ## Environment variables
 
@@ -91,7 +89,7 @@ as relative `/api/v1/...?XTransformPort=3031` paths; the direct base URL is
 
 ## Conventions
 
-- **IDs**: `uuid4().hex[:12]`; timestamps ISO 8601 UTC (`...Z`).
+- **IDs**: `uuid4().hex[:12]`; timestamps ISO 8600 UTC (`...Z`).
 - **Lists**: `{"items": [...], "total": n, "limit": l, "offset": o}`; everything
   else is flat JSON.
 - **Errors**: unknown id → `404 {"error", "details"}`; invalid input → pydantic

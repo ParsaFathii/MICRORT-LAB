@@ -7,8 +7,8 @@ produced by the C++ engine through the Python API.
 
 ## Data access
 
-- Python API base: relative URL `/api/v1/…?XTransformPort=3031` (gateway
-  forwards to the FastAPI service; never absolute URLs, never other ports).
+- Python API base: relative URL `/api/v1/…` (the Next.js catch-all route
+  proxies to the FastAPI service; never absolute URLs, never other ports).
 - Typed client: `src/lib/api.ts` (fetch wrapper, error normalization).
 - Types mirroring `docs/spec/SIMULATION_SCHEMA.md`: `src/lib/types.ts`.
 - Server state: TanStack Query (`useQuery`/`useMutation`).
