@@ -1,6 +1,6 @@
 /* mrt_task.c — task table, validated state machine, priority handling.
  *
- * Implementation notes (2-a):
+ * Implementation notes:
  *  - The task table is append-only: there is no unregister API in the
  *    frozen contract, so slot == task_count at registration time.
  *  - Duplicate names are detected on TRUNCATED names (both sides), so two
@@ -17,9 +17,8 @@
  *                        tasks waiting on INHERIT mutexes owned by the
  *                        task), MRT_PRIO_MIN, MRT_PRIO_MAX)
  *    Aging applies to the base term only; inherited boosts are absolute.
- *    (The header one-liner reads max(base, inherited) + aging; the task-2a
- *    specification refines it to the formula above, which never inflates
- *    an inherited priority by aging. Documented in worklog.)
+ *    (The header one-liner reads max(base, inherited) + aging; the refined
+ *    formula above never inflates an inherited priority by aging.)
  *
  * Copyright © 2026 Parsa Fathi. Apache-2.0.
  */

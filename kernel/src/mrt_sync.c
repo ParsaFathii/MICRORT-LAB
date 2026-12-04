@@ -1,10 +1,10 @@
 /* mrt_sync.c — mutex (hand-off + priority inheritance), counting
  * semaphore, message queue (FIFO wake) and event flags.
  *
- * Kernel-kept invariants (2-a):
+ * Kernel-kept invariants:
  *  - ALL task state changes for resource waits happen HERE (via
- *    mrt_task_set_state), stamped with kernel->now (see mrt_kernel.h
- *    amendment). The engine only traces what these functions report.
+ *    mrt_task_set_state), stamped with kernel->now (see mrt_kernel.h).
+ *    The engine only traces what these functions report.
  *  - Blocking requires the task to be RUNNING (the only legal entry into
  *    BLOCKED). If the engine violates that, mrt_task_set_state returns
  *    MRT_ERR_BAD_STATE and NOTHING is mutated (waiters list untouched).
@@ -33,7 +33,7 @@
  *  - Relock by the current owner returns MRT_ERR_BAD_STATE (a self-cycle
  *    in the RAG; the engine's deadlock detector owns that diagnosis).
  *
- * Event flags wait-parameter convention (2-a, documented):
+ * Event flags wait-parameter convention:
  *  A task blocked on an EVENTFLAGS resource carries its wait parameters
  *  packed in task->engine_ctx (uint64): bits 0..31 = mask, bit 32 =
  *  all_bits flag. Bit 32 (not 31) is used so all 32 mask bits stay
